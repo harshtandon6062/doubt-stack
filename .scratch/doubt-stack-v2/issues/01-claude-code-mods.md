@@ -34,3 +34,22 @@ Findings: branch `research/claude-code-mods`, file `.scratch/doubt-stack-v2/rese
 - **Stability and sharing:** conflicting. The README and type definitions say "early access, may change without notice", while the docs say mods have been on by default since v2.1.287. The API has visibly changed, and Anthropic can disable installed mods remotely. A mod is a plugin, shareable as a folder or zip, through a git marketplace, or via Anthropic's directory.
 - **Billing:** mod model calls use the session's credentials (the plan or the API key).
 - **Not verified:** `$.ui.selection`, which is listed but undocumented and could matter for anchoring; whether mod UI is coming to mobile (a `mobile` element set exists in the types); whether `$.tool.call` with WebSearch works live; whether the directory accepts mods. Nothing was run.
+
+### Update, 2026-11-05
+
+Rechecked against Claude Code 2.1.318 and the docs. Findings: branch `research/claude-code-mods`, file `.scratch/doubt-stack-v2/research/claude-code-mods-update-2026-11-05.md`. **The conclusion is unchanged:** a mod is a desktop and terminal tool with no tap-to-anchor.
+
+- **Anchoring:** `$.ui.selection()` returns the text last selected in fullscreen terminal mode, and the transcript row when the selection fits in one row. It gives no character offsets. That makes "select text, then press a button" a plausible anchoring route in the terminal. It is untested, and it's unknown whether it works on Desktop or VS Code.
+- **Phone:** the docs still say nothing a mod draws shows on the phone. The changelog says mod trees above the question dialog now render in the mobile app (2.1.301), and the mobile app gained `Select`. Mobile support is growing, but nothing says a pane or a rewritten reply draws there.
+- **Sharing:** Anthropic's plugin directory accepts mods.
+- **Smaller changes:**
+  - `$.model.complete` supports prompt caching, and `$.model.fork` takes `effort`.
+  - WebSearch is capped at 100 calls an hour.
+  - Mod calls that start new work are refused after the user presses Stop, until the user's next input.
+  - A docked pane is capped at 45% of terminal width.
+- **Unchanged:**
+  - The public type definitions and README are identical to 16 Oct.
+  - Still no streaming from model calls and no press events on text.
+  - `$.store` is still 4 MiB, local and unsynced, and expires after 30 days by default.
+  - Billing still goes to the session's credentials.
+- **Still not verified:** the full shape of `$.ui.selection`; how much draws on mobile; mod commands from mobile; WebSearch via `$.tool.call`. Nothing was run live.
