@@ -1,7 +1,7 @@
 # Personal tool, product, or personal first?
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 03, 04
 Map: [Doubt Stack v2](../map.md)
 
