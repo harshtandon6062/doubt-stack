@@ -18,6 +18,7 @@ Nothing is left to decide for v2: audience (personal tool or product), platform,
   - Web search is wanted.
   - Auto-fold is an optional extra for later; folding with the buttons is the default.
   - Ideas inspired by the teach skill are dropped.
+  - Grilling: ask one question at a time, not a whole round.
 - **Two separate questions:** *what the tutor is sent* (context model) and *where a question appears on the page* (placement) are decided separately. They meet at one point: a general question asked deep in a chain shows at the main line but is sent the chain.
 
 ## Decisions so far
@@ -30,6 +31,7 @@ Nothing is left to decide for v2: audience (personal tool or product), platform,
 - [How does the artifact behave on a weak phone, and what's new since contract 0.2.67?](issues/02-artifact-on-phone.md): reloads come from Android killing tabs and from republishes, and are fixable by saving state when the page is hidden; v1's DOM is heavy (build lazily); the new contract adds `sample` tools, effort and `mcp`, but still no sessions; sharing works poorly beyond Harsh's organization (view-only, no saving), and `db` holds 25k documents per artifact.
 - [Is a product that runs on each user's own Claude plan allowed?](issues/03-product-terms.md): clearly allowed are a link-shared artifact (each viewer's plan pays), bring-your-own key, a hosted API app, and a Claude Code plugin or mod; driving the user's `claude` CLI the T3 way is grey, and a Usage Policy change on 12 Nov 2026 tightens it; claude.ai sign-in for an SDK app is not allowed.
 - [Could v2 be a fork of T3 Code?](issues/11-fork-t3-code.md): possible (MIT, cleanly split UI and providers, 11 agent drivers) but a poor trade: there's no one-off call with custom context, it runs only on a computer, it changes daily, and shipping it to others stays grey; a small local server calling `claude -p` or the Agent SDK gives the same plumbing with far less code.
+- [Personal tool, product, or personal first?](issues/08-audience.md): personal first. Harsh's experience wins, and sharing with friends on their own Claude only breaks ties; v2 runs on his Pro plan with no API key, careful with tokens but not at much cost to quality.
 
 ## Not yet specified
 
@@ -44,3 +46,4 @@ Nothing is left to decide for v2: audience (personal tool or product), platform,
 
 - Ideas inspired by the teach skill: dropped by Harsh.
 - v1 bug fixes (reload loses your place, etc.): v2 is coming soon, so they aren't worth fixing in v1.
+- A free service for students paid by Harsh or a sponsor, or a paid product: ruled out in [Personal tool, product, or personal first?](issues/08-audience.md); either would be a fresh effort.
