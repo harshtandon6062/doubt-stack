@@ -1,7 +1,7 @@
 # Context model inside a Lesson: what the tutor is sent for each kind of question
 
 Type: grilling
-Status: open
+Status: claimed
 Map: [Doubt Stack v2](../map.md)
 
 ## Question
