@@ -40,6 +40,8 @@ Out of this ticket: platform-specific mechanics (sessions, caching). Decide what
 - **Default: the Path.** A doubt is sent the path from the main line to its Anchor as one conversation: whole Turns, cut by position at every level, nothing else (no index of other doubts, no clipping).
 - **Full context** (the whole Lesson, every Turn and every doubt with answers, Anchor marked, question last) is a switch when asking. Its starting position is inherited from the parent doubt or the previous Turn; it is never locked. No dedicated re-ask button: a Follow-up with the switch on does the job.
 - Every Turn records which context it used; full-context answers are visibly marked (survives reloads and exports).
-- Tutor instructions: it sees only part of the Lesson. If the question refers to something it was not given, its first line says so and suggests a Follow-up with full context; it never claims the Lesson didn't mention something.
+- Tutor instructions differ by mode, and the tutor is told which mode it is in:
+  - **Path:** it sees only part of the Lesson. If the question refers to something it was not given, its first line says so and suggests a Follow-up with full context; it never claims the Lesson didn't mention something.
+  - **Full context:** it sees the whole Lesson. If the question refers to something not in it, its first line says plainly that it isn't in this Lesson (not "never discussed": other Lessons are still invisible).
 - The index of other doubts was dropped: questions without answers can't tell the tutor what angle failed. Same-Anchor retries belong in a Follow-up, which is a placement matter.
 - "Fork" is kept for the Forking-a-Lesson feature; the default context is called the Path (GLOSSARY.md).
