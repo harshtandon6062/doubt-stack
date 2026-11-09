@@ -33,3 +33,15 @@ The passage a doubt is pinned to.
 **Context model**:
 What the tutor is sent for each kind of question, including anything carried over from other Lessons.
 _Avoid_: Using it for where a question appears on the page
+
+**Path**:
+What the tutor is sent for a question by default: the main line up to where the question branches off, then each doubt above it up to where the next one branches off, as one conversation.
+_Avoid_: Fork, chain, thread (fork is kept for forking a Lesson)
+
+**Full context**:
+The whole Lesson, every main-line Turn and every doubt with its answers, sent in place of the Path when the student chooses it.
+_Avoid_: Everything mode, global context
+
+**Held doubt**:
+A doubt that is anchored and written but not yet sent.
+_Avoid_: Draft, parked doubt
