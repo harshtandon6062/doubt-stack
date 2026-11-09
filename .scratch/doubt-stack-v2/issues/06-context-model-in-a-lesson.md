@@ -24,6 +24,14 @@ Out of this ticket: platform-specific mechanics (sessions, caching). Decide what
 ## Comments
 
 **Grilling in progress (9 Nov).** Settled so far:
-- A doubt sees the whole main line, unclipped, with its anchor marked, and may refer back to later Turns Harsh has read.
-- A doubt sees its full chain (every ancestor doubt, every Turn including later Follow-ups), unclipped.
-- Proposed by Harsh, pending confirmation: off-chain doubts (siblings, cousins, all others) go in as label + anchor + questions only, no answers.
+- ~~A doubt sees the whole main line; full chain; off-chain doubts as label + anchor + questions.~~ Agreed at first, then Harsh proposed the **fork model** instead (pending confirmation): a doubt is sent the straight path from the main line down to the Turn it is anchored in, whole Turns, cut by position (not time) at every level, no off-chain doubts. Its Follow-ups continue that transcript.
+- The tutor always answers a doubt on the spot, even if the point is covered elsewhere; it may add one line saying where.
+- New feature idea from Harsh: **held doubts** (anchored and written, not yet sent). For the feature list and the placement prototype. A held doubt forks at its anchor whenever it is sent.
+
+**Evidence from Harsh's v1 data (9 Nov; 6 Lessons, 208 doubts, read from the artifact db; raw data not committed):**
+- Jump-backs are rare: at most 4 of 208 doubts (~2%, lower bound) were asked when content past their fork point already existed; their answers stood on their own. The one real loss: a doubt asked 5 days later could not see its parent's long walk-through Follow-up.
+- Repeat struggles happen (one question asked 4 times in 35 minutes across sibling doubts and a Follow-up); two of those answers said the lesson covers it further down, so held doubts would have saved the calls.
+- The biggest context failure was across Lessons: a doubt referred to global exception handling taught in an earlier FastAPI Lesson, and the tutor said it couldn't see it. Evidence for the "what carries across Lessons" fog.
+- A "check my understanding" summary was posted as a new doubt on the same passage as an earlier thread: really the general-question kind.
+- Median input per doubt: v1 ~2k tokens (clipped), fork ~3.8k, whole main line + off-chain questions ~12k.
+- Mild focus drift seen once: a main-line answer added an unrequested section about the side questions.
