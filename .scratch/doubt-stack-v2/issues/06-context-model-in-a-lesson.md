@@ -20,3 +20,10 @@ For each, decide how much of the main line, the ancestor chain, sibling doubts a
 Background: in v1, doubts get the last 4 main-line Turns (clipped) and their ancestor chain only, deliberately not siblings. The main line gets the questions of earlier doubts but not their answers (see `buildMainInput`, `buildDoubtInput` in `src/doubt-stack.html`). Harsh's starting idea was "doubts get all the context". Where each question *appears* is a separate ticket ([Where questions appear](07-where-questions-appear.md)). What carries across Lessons is still fog on the map.
 
 Out of this ticket: platform-specific mechanics (sessions, caching). Decide what the tutor should know, not how it's sent.
+
+## Comments
+
+**Grilling in progress (9 Nov).** Settled so far:
+- A doubt sees the whole main line, unclipped, with its anchor marked, and may refer back to later Turns Harsh has read.
+- A doubt sees its full chain (every ancestor doubt, every Turn including later Follow-ups), unclipped.
+- Proposed by Harsh, pending confirmation: off-chain doubts (siblings, cousins, all others) go in as label + anchor + questions only, no answers.
