@@ -45,3 +45,11 @@ _Avoid_: Everything mode, global context
 **Held doubt**:
 A doubt that is anchored and written but not yet sent.
 _Avoid_: Draft, parked doubt
+
+**Index**:
+A list of the doubts that come earlier in a Lesson's outline than the question being asked, each with its label, Anchor and questions but not its answers.
+_Avoid_: Doubt summary, side-question list
+
+**Context mode**:
+Which of Path, Path + index or Full context a question is sent with.
+_Avoid_: Context level, context switch
