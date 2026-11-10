@@ -45,3 +45,13 @@ Out of this ticket: platform-specific mechanics (sessions, caching). Decide what
   - **Full context:** it sees the whole Lesson. If the question refers to something not in it, its first line says plainly that it isn't in this Lesson (not "never discussed": other Lessons are still invisible).
 - The index of other doubts was dropped: questions without answers can't tell the tutor what angle failed. Same-Anchor retries belong in a Follow-up, which is a placement matter.
 - "Fork" is kept for the Forking-a-Lesson feature; the default context is called the Path (GLOSSARY.md).
+
+**Q6 settled (10 Nov): three modes, and the main line's default.**
+- There are three context modes, not two:
+  - **Path:** the path to this question, as one conversation.
+  - **Path + index:** the Path, plus an index of the Lesson's doubts: each doubt's label, Anchor and questions (Follow-ups included), no answers.
+  - **Full context:** the whole Lesson with all answers.
+- **A main-line Turn defaults to Path + index.** Evidence: in Harsh's auth Lesson, the main line saw he had already explored bcrypt mechanics four levels deep in doubts, skipped them, and taught the why instead. Other examples were weaker (framing only, or re-explaining an answered doubt).
+- **Each new main-line Turn's message carries only the doubts asked since the previous Turn.** Earlier messages are re-sent exactly as they were first sent, so each doubt appears once, at the point it happened, and no sent message is ever changed. (v1 instead drops the list from older Turns when re-sending them.)
+- **Instruction against drift:** the tutor is told to use the index to decide what to teach and what to skip, and not to write about the index itself unless asked. Evidence: in the REST Lesson a main-line answer added an unrequested "What your side questions tell me" section, and Harsh replied "No need for that… move on".
+- Open: where a doubt asked on the main line starts (Path, or inherited Path + index).
