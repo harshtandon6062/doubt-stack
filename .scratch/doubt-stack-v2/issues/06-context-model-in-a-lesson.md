@@ -72,7 +72,7 @@ Out of this ticket: platform-specific mechanics (sessions, caching). Decide what
 
 ## Answer
 
-Resolved 10 Nov in a grilling with Harsh, checked against his v1 data (6 Lessons, 208 doubts). The notes under Comments hold the reasoning and evidence; this is the decision.
+Resolved 10 Nov in a grilling with Harsh, checked against his v1 data (6 Lessons, 208 doubts). The notes under Comments hold the reasoning and evidence; this is the decision. The analysis scripts (no data) are on the unmerged `research/context-model-v1-data` branch, under `.scratch/doubt-stack-v2/research/context-model-v1-data/`.
 
 **Three context modes**, chosen per question:
 
