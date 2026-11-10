@@ -1,7 +1,7 @@
 # Context model inside a Lesson: what the tutor is sent for each kind of question
 
 Type: grilling
-Status: claimed
+Status: resolved
 Map: [Doubt Stack v2](../map.md)
 
 ## Question
@@ -69,3 +69,43 @@ Out of this ticket: platform-specific mechanics (sessions, caching). Decide what
 - **Deep dive** (replaces the "general question asked deep in a chain"): the need was to go in depth on another topic mentioned in an answer. It opens a new thread that starts from the Path up to the point it branches from (mode inherited, Path + index by default) plus the question, then grows its own main line with lesson-style answers. Whether it is a new Lesson or a thread inside this one is for the feature list, together with the "Forking a Lesson" fog. Every Turn of the thread re-sends the carried Path; a **summarised Path** is an option for that starting context, depending on whether summarisation proves good and cheap enough (the "Long Lessons" fog).
 - **/btw side question:** sent nothing from the Lesson, only the tutor's standing rules (and preferences, if v2 has them). No modes, no index.
 - **"Check my understanding"** needs no kind of its own: it is a doubt or Follow-up with Full context.
+
+## Answer
+
+Resolved 10 Nov in a grilling with Harsh, checked against his v1 data (6 Lessons, 208 doubts). The notes under Comments hold the reasoning and evidence; this is the decision.
+
+**Three context modes**, chosen per question:
+
+| Mode | What the tutor is sent |
+|---|---|
+| **Path** | The main line up to where the question branches off, then each doubt above it up to where the next one branches off, as one conversation. Whole Turns, cut by position, never clipped. |
+| **Path + index** | The Path, plus an **index** of every doubt earlier in the outline than this question (lower label, nested doubts included, own chain excluded) that exists when it is sent: label, Anchor and questions including Follow-ups, no answers. |
+| **Full context** | The whole Lesson: every main-line Turn and every doubt with its answers, the Anchor marked, the question last. |
+
+**Defaults and inheritance**
+- The main line starts in Path + index.
+- Every question inherits the mode of what it continues from: a doubt asked on the main line takes Path + index, a nested doubt takes its parent doubt's mode, a Follow-up takes the previous Turn's mode.
+- The mode can always be changed before sending; nothing is locked. There is no separate re-ask button: asking the same question again is a Follow-up in the existing doubt. No answer is ever regenerated in place.
+
+**Each kind of question**
+
+| Kind | Sent |
+|---|---|
+| Main-line Turn | Path + index by default. Each new Turn's message lists only the doubts asked since the previous Turn. |
+| Doubt, any depth | Its Path, in the inherited mode. The tutor always answers on the spot, even if the point is covered elsewhere (one line saying where is fine). |
+| Follow-up | Continues the same conversation. In Path + index, it adds index entries only for doubts asked since the previous Turn. |
+| Held doubt | Its context is built when it is sent, not when it was written. |
+| Deep dive | A new thread starting from the Path up to its branch point (mode inherited), then its own main line with lesson-style answers. A summarised Path is an option if summarisation proves good and cheap enough. |
+| /btw side question | Nothing from the Lesson: only the standing rules (and preferences, if v2 has them). |
+| "Check my understanding" | Not a kind of its own: a doubt or Follow-up with Full context. |
+
+**Fixed rules**
+- A message, once sent, is never edited; new information goes in the new message.
+- Every Turn records the mode it used, and Full-context answers are visibly marked (survives reloads and exports).
+- Tutor instructions depend on the mode, as listed under "Tutor instructions differ by mode" in the Comments: it says in its first line when something referred to is missing or not in the Lesson, never claims the Lesson didn't mention something it can't see, and doesn't write about the index unless asked.
+- Exact prompt wording is for the spec. Platform mechanics (sessions, caching) are out of this ticket, but the order (unchanging Path first, changing parts last) keeps caching possible.
+
+**Handed on**
+- [Which features are in v2?](10-feature-list.md): held doubts, the context-mode selector, deep dives.
+- [Where questions appear](07-where-questions-appear.md): mode selector and tag, a second doubt on an already-anchored line, asking again as a Follow-up, where deep dives and /btw show, held doubts.
+- Map fog: Topics (two real cross-Lesson misses), Long Lessons (summarised Path), Forking a Lesson (deep dives settle its context), Anchors that survive a new renderer (prompts are built from saved Turns).

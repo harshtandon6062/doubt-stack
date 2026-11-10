@@ -19,7 +19,7 @@ Nothing is left to decide for v2: audience (personal tool or product), platform,
   - Auto-fold is an optional extra for later; folding with the buttons is the default.
   - Ideas inspired by the teach skill are dropped.
   - Grilling: ask one question at a time, not a whole round.
-- **Two separate questions:** *what the tutor is sent* (context model) and *where a question appears on the page* (placement) are decided separately. They meet at one point: a general question asked deep in a chain shows at the main line but is sent the chain.
+- **Two separate questions:** *what the tutor is sent* (context model) and *where a question appears on the page* (placement) are decided separately. They meet at one point: a deep dive branches from a point inside a chain, carries the Path to that point, and opens as its own thread.
 
 ## Decisions so far
 
@@ -32,15 +32,16 @@ Nothing is left to decide for v2: audience (personal tool or product), platform,
 - [Is a product that runs on each user's own Claude plan allowed?](issues/03-product-terms.md): clearly allowed are a link-shared artifact (each viewer's plan pays), bring-your-own key, a hosted API app, and a Claude Code plugin or mod; driving the user's `claude` CLI the T3 way is grey, and a Usage Policy change on 12 Nov 2026 tightens it; claude.ai sign-in for an SDK app is not allowed.
 - [Could v2 be a fork of T3 Code?](issues/11-fork-t3-code.md): possible (MIT, cleanly split UI and providers, 11 agent drivers) but a poor trade: there's no one-off call with custom context, it runs only on a computer, it changes daily, and shipping it to others stays grey; a small local server calling `claude -p` or the Agent SDK gives the same plumbing with far less code.
 - [Personal tool, product, or personal first?](issues/08-audience.md): personal first. Harsh's experience wins, and sharing with friends on their own Claude only breaks ties; v2 runs on his Pro plan with no API key, careful with tokens but not at much cost to quality.
+- [Context model inside a Lesson: what the tutor is sent for each kind of question](issues/06-context-model-in-a-lesson.md): three modes, chosen per question and shown on every answer: Path (the conversation leading to this question), Path + index (plus the questions, not answers, of earlier doubts), Full context (the whole Lesson). Path + index is the default and is inherited; deep dives carry the Path; /btw gets nothing.
 
 ## Not yet specified
 
-- **Topics and what carries across Lessons.** How a Topic groups Lessons (can a Lesson stand alone, can it move between Topics), and what one Lesson's tutor knows about the others (summaries, earlier doubts). Depends on whether Topics make the v2 feature cut.
+- **Topics and what carries across Lessons.** How a Topic groups Lessons (can a Lesson stand alone, can it move between Topics), and what one Lesson's tutor knows about the others (summaries, earlier doubts). Depends on whether Topics make the v2 feature cut. Evidence from v1: the two cases where the tutor said it couldn't see something both referred to an earlier FastAPI Lesson; no in-Lesson context mode fixes that.
 - **Preferences.** Something like a CLAUDE.md for the tutor: how you like to be taught, what you already know. Where it lives and how it reaches the prompt depends on the platform.
-- **Long Lessons.** v1 clips the context (14k characters for the current Turn, 2.5k for older ones). Whether v2 summarises, splits, or relies on platform sessions depends on the platform and the context model.
-- **Forking a Lesson.** Start a new Lesson from a point in this one, carrying context. Shape depends on the platform (some have native session forks) and on Topics.
+- **Long Lessons.** v1 clips the context (14k characters for the current Turn, 2.5k for older ones). v2 does not clip (the context model sends whole Turns), so the question is what happens when Full context or a long Path grows too big: summarise, split, or rely on platform sessions. A summarised Path is also an option for a deep dive's starting context. Depends on the platform.
+- **Forking a Lesson / deep dives.** Start a new thread from a point in this one to go deeper. Its context is settled (it carries the Path to the branch point); whether it is a new Lesson or a thread inside this one depends on Topics and the platform.
 - **Revision summaries, jumping to checkpoints or the end, short question titles.** Feature ideas that are small once the platform is known; they may graduate straight into the feature-list ticket.
-- **Anchors that survive a new renderer.** v1 stores an anchor as "block N, characters a–b" of the *rendered page*, and builds prompts by reading the page. If the platform changes, anchors probably need to be stored against the markdown instead.
+- **Anchors that survive a new renderer.** v1 stores an anchor as "block N, characters a–b" of the *rendered page*, and builds prompts by reading the page. If the platform changes, anchors probably need to be stored against the markdown instead. The context model needs prompts built from saved Turns (whole Turns, Anchor quotes), not from the page.
 
 ## Out of scope
 

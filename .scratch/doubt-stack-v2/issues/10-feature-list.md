@@ -23,5 +23,8 @@ Ideas so far:
 - handling long Lessons
 - reopening where you left off
 - deleting or editing a doubt (v1 backlog)
+- held doubts: anchor and write a doubt without sending it, then send, edit or drop it later (from [Context model inside a Lesson](06-context-model-in-a-lesson.md))
+- the context-mode selector (Path, Path + index, Full context) and the mode tag on answers (same source)
+- deep dives: a new thread from a point in a Lesson, carrying the Path (same source; overlaps with forking a Lesson)
 
 Graduate any fog on the map that this decision makes specifiable.

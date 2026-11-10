@@ -53,3 +53,7 @@ _Avoid_: Doubt summary, side-question list
 **Context mode**:
 Which of Path, Path + index or Full context a question is sent with.
 _Avoid_: Context level, context switch
+
+**Deep dive**:
+A new thread started from a point in a Lesson to learn something mentioned there in depth, with its own main line.
+_Avoid_: General question, aside
