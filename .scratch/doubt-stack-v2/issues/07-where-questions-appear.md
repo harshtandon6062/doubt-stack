@@ -1,7 +1,7 @@
 # Where questions appear: asking from anywhere, side questions, several doubts on one line
 
 Type: prototype
-Status: open
+Status: claimed
 Map: [Doubt Stack v2](../map.md)
 
 ## Question
