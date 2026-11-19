@@ -1,7 +1,7 @@
 # Where questions appear: asking from anywhere, side questions, several doubts on one line
 
 Type: prototype
-Status: claimed
+Status: resolved
 Map: [Doubt Stack v2](../map.md)
 
 ## Question
@@ -25,3 +25,31 @@ Build it throwaway, on a copy of the v1 page with the test mock (`tests/fake_cla
 - **Several doubts on one line** (item 3): opening a doubt and adding a Follow-up are already easy; a second, separate doubt on an already-anchored line should be just as easy. Asking the same question again is a Follow-up in the existing doubt, so the tutor sees its earlier answer. No answer is regenerated in place.
 - **/btw side questions** carry nothing from the Lesson; where they show is open.
 - **Held doubts:** anchored and written but not sent. How they look, and how they are brought back at the end of an answer (send, edit or drop), is open.
+
+## Answer
+
+Built throwaway UI prototype exploring 3 structurally different layout variations on branch [`prototype/where-questions-appear`](https://github.com/harshtandon6062/doubt-stack/tree/prototype/where-questions-appear) in [`prototype/where-questions-appear.html`](prototype/where-questions-appear.html) (run via `bash prototype/run.sh`).
+
+### Prototype Variants Explored
+
+- **Variant A: Inline & Stacked (Winner)**
+  - **Several doubts on one passage:** When a passage has multiple doubts, the highlight shows a count pill (e.g. `2 doubts (1.2, 1.3)`). In the slot below the block, multiple doubts appear within a single container equipped with a clean tab bar (`[Doubt 1.2: Collisions] [Doubt 1.3: Power of 2] [+ New Doubt on line]`). Tapping any tab switches the view cleanly in-place without page jumping.
+  - **Deep dives:** Branch inline directly below the parent turn/doubt, indented by 20px with a green stem badge (`Deep Dive 1.2.1`). Includes a quick `↑ Parent` jump button that scrolls smoothly back to the branch point.
+  - **/btw side questions:** Rendered as an aside note right after the relevant section, styled with dashed violet borders and an explicit tag: `Independent question • No lesson context sent`.
+  - **Mode selector:** Embedded in every draft box as a 3-way segmented card picker: `[Path]` | `[Path + Index (default)]` | `[Full Context ⚠️]`. Inherits previous mode, but warns with amber styling when Full Context is active.
+  - **Mode tags:** Rendered on every turn header (`Path + Index` or high-contrast amber `Full Context`).
+  - **Held doubts:** Pinned as amber dashed highlights with a `⏳ Held` marker. At the bottom of the current reading section, a dedicated **Held Doubts Tray** gathers all held drafts with quick actions: `[Send All Now]`, `[Send]`, `[Edit]`, `[Drop]`.
+
+- **Variant B: Split Reading Companion**
+  - Keeps main text on the left and docks deep dives, multiple doubts, and /btw into a right-hand companion sidebar. While powerful on wide desktop screens, it fractures reading focus and fails on mobile viewports (<640px).
+
+- **Variant C: Focus Canvas & Chapter Flow**
+  - Deep dives navigate the reader into a dedicated "Focus Chapter" with breadcrumbs back. Too disruptive for brief side questions, though suitable for large multi-turn sub-lessons.
+
+### Decisions for v2 Design
+
+1. **Multiple doubts on one passage:** Group into a single slot below the block using a tab bar. Tapping an existing highlight defaults to opening the tabbed slot; an explicit `+ New Doubt on line` button allows asking another question on the same passage without needing awkward text selection.
+2. **Deep dives:** Open inline indented under the parent anchor with a clear `↑ Parent` link back.
+3. **/btw side questions:** Display inline as an aside callout card with violet accent, completely isolated from conversation history.
+4. **Context mode selector:** Provide the 3-option card picker on every draft box, pre-selecting `Path + Index` by default, with visual warnings whenever `Full Context` is chosen.
+5. **Held doubts:** Gather in an end-of-section review tray with `[Send All]` and single-item edit/send/discard actions.
