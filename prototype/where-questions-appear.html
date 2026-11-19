@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doubt Stack v2 Prototype — Where Questions Appear</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+<style>
+:root {
+  --paper:#F4F5F1; --paper-2:#EAECE5; --card:#FFFFFF; --ink:#1A202C; --ink-2:#566171; --rule:#D6DAD1;
+  --pen:#2A4BB5; --pen-ink:#FFFFFF; --hov:rgba(42,75,181,.07); --draft:rgba(42,75,181,.13);
+  --scrim:rgba(12,15,22,.42); --shadow:0 8px 24px rgba(12,15,22,.12); --danger:#A8261C;
+  --held:#D97706; --held-bg:#FEF3C7; --held-border:#F59E0B;
+  --btw:#7C3AED; --btw-bg:#F5F3FF; --btw-border:#8B5CF6;
+  --deep:#059669; --deep-bg:#ECFDF5; --deep-border:#10B981;
+  --full-ctx:#B45309; --full-ctx-bg:#FFFBEB;
+  --m1:rgba(255,212,0,.45);  --e1:#C29300; --t1:#FFFBE6;
+  --m2:rgba(52,199,105,.30); --e2:#24894B; --t2:#EEF8F1;
+  --m3:rgba(255,95,165,.28); --e3:#C13A7C; --t3:#FFF0F6;
+  --m4:rgba(60,145,255,.28); --e4:#2E6CC2; --t4:#EEF3FD;
+  --m5:rgba(255,140,40,.32); --e5:#B5621A; --t5:#FFF4E9;
+  --f-read:"Literata","Iowan Old Style",Georgia,serif;
+  --f-ui:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",monospace;
+  --bar-h:54px; --col:44rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#121418; --paper-2:#1A1D23; --card:#181B21; --ink:#E8EBF0; --ink-2:#9DA4B0; --rule:#2B303A;
+    --pen:#8CA6FF; --pen-ink:#0B1020; --hov:rgba(140,166,255,.09); --draft:rgba(140,166,255,.2);
+    --scrim:rgba(0,0,0,.6); --shadow:0 8px 30px rgba(0,0,0,.5); --danger:#FF8A80;
+    --held:#FBBF24; --held-bg:#261E0E; --held-border:#D97706;
+    --btw:#A78BFA; --btw-bg:#201830; --btw-border:#7C3AED;
+    --deep:#34D399; --deep-bg:#0F291E; --deep-border:#059669;
+    --full-ctx:#FCD34D; --full-ctx-bg:#2A1F0D;
+    --m1:rgba(255,212,0,.26);  --e1:#E8C44C; --t1:#1D1B12;
+    --m2:rgba(52,199,105,.24); --e2:#5FCB89; --t2:#141D17;
+    --m3:rgba(255,95,165,.24); --e3:#EF86B6; --t3:#20151B;
+    --m4:rgba(60,145,255,.26); --e4:#7FB3F6; --t4:#141A24;
+    --m5:rgba(255,140,40,.26); --e5:#EFA665; --t5:#201912;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-ui); -webkit-text-size-adjust: 100%; min-height: 100vh; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.d1 { --m:var(--m1); --e:var(--e1); --t:var(--t1); }
+.d2 { --m:var(--m2); --e:var(--e2); --t:var(--t2); }
+.d3 { --m:var(--m3); --e:var(--e3); --t:var(--t3); }
+
+/* Top Header */
+.top-nav { position: sticky; top: 0; z-index: 30; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.top-in { max-width: calc(var(--col) + 4rem); margin: 0 auto; height: var(--bar-h); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.logo-grp { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.logo-tag { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); font-family: var(--f-mono); }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+
+/* Badges & Mode indicators */
+.mode-badge { display: inline-flex; align-items: center; gap: 4px; font: 600 .7rem/1 var(--f-mono); padding: 3px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; }
+.mode-badge.path-index { background: var(--paper-2); color: var(--ink-2); }
+.mode-badge.path { background: var(--hov); color: var(--pen); }
+.mode-badge.full-context { background: var(--full-ctx-bg); color: var(--full-ctx); border: 1px solid var(--held-border); font-weight: 700; }
+
+.q-type-badge { font: 700 .68rem/1 var(--f-mono); padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
+.q-type-badge.doubt { background: var(--t1); color: var(--e1); }
+.q-type-badge.deep { background: var(--deep-bg); color: var(--deep); }
+.q-type-badge.btw { background: var(--btw-bg); color: var(--btw); }
+.q-type-badge.held { background: var(--held-bg); color: var(--held); border: 1px dashed var(--held); }
+
+/* Main Layout container */
+#app-wrap { max-width: var(--col); margin: 0 auto; padding: 20px 16px 140px; transition: max-width .2s ease; }
+.layout-split #app-wrap { max-width: 74rem; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 24px; }
+.layout-focus #app-wrap { max-width: 48rem; }
+
+/* Lesson Prose */
+.lesson-card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 24px 28px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.03); }
+.lesson-h { margin-bottom: 16px; border-bottom: 1px solid var(--rule); padding-bottom: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lesson-title { font: 650 1.6rem/1.2 var(--f-read); }
+.prose { font: 400 1.1rem/1.7 var(--f-read); }
+.prose p { margin-bottom: 1.1em; }
+.prose strong { font-weight: 700; }
+[data-blk] { position: relative; border-radius: 4px; transition: background .15s; }
+[data-blk]:hover { background: var(--hov); }
+
+/* Highlight marks */
+mark.hl { background: var(--m); color: inherit; border-radius: 3px; padding: .05em .15em; cursor: pointer; transition: all .15s; position: relative; }
+mark.hl:hover { filter: brightness(0.95); }
+mark.hl.active { outline: 2px solid var(--e); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+mark.hl-multi { background: linear-gradient(135deg, var(--m1) 50%, var(--m2) 50%); }
+mark.hl-held { background: var(--held-bg); border-bottom: 2px dashed var(--held); }
+
+/* Footnote pills */
+sup.fn-pill { display: inline-flex; align-items: center; gap: 3px; font: 600 .68rem/1 var(--f-mono); background: var(--m); color: var(--ink); border-radius: 999px; padding: 2px 6px; margin-left: 3px; vertical-align: .45em; cursor: pointer; }
+sup.fn-pill.multi { background: var(--pen); color: var(--pen-ink); }
+
+/* Doubts Slot & Cards */
+.slot { margin: 12px 0 20px; display: grid; gap: 10px; }
+.d-card { background: var(--t); border: 1px solid var(--rule); border-top: 3px solid var(--e); border-radius: 8px; padding: 14px 16px; position: relative; }
+.d-card.deep-card { background: var(--deep-bg); border-top-color: var(--deep); border-left: 3px solid var(--deep); }
+.d-card.btw-card { background: var(--btw-bg); border-top-color: var(--btw); border: 1.5px dashed var(--btw); }
+.d-card.held-card { background: var(--held-bg); border-top-color: var(--held); border: 1.5px dashed var(--held); }
+
+.d-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.d-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.d-quote { font: italic .88rem/1.4 var(--f-read); color: var(--ink-2); margin-bottom: 8px; padding-left: 8px; border-left: 2px solid var(--rule); }
+.d-q { font: 700 1.05rem/1.3 var(--f-ui); margin-bottom: 8px; }
+.d-ans { font: 400 .98rem/1.6 var(--f-ui); }
+
+/* Multi-Doubt Tab Bar */
+.multi-tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-bottom: 10px; overflow-x: auto; }
+.tab-btn { border: 0; background: none; font: 700 .82rem/1 var(--f-ui); padding: 6px 10px; border-radius: 6px; color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+.tab-btn.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tab-add { color: var(--pen); font-weight: 700; }
+
+/* Interactive Ask Draft Box */
+.draft-box { background: var(--card); border: 2px solid var(--pen); border-radius: 10px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 4px 16px rgba(42,75,181,.12); margin: 12px 0; }
+.draft-box .quote-preview { font: italic .86rem/1.4 var(--f-read); color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; }
+.type-picker { display: flex; gap: 6px; }
+.type-chip { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 5px 12px; font: 600 .8rem/1 var(--f-ui); cursor: pointer; }
+.type-chip.selected { background: var(--pen); color: var(--pen-ink); border-color: transparent; }
+
+/* Context Mode Selector */
+.mode-selector { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.mode-selector-head { font: 600 .72rem/1 var(--f-mono); text-transform: uppercase; color: var(--ink-2); display: flex; justify-content: space-between; }
+.mode-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.mode-opt { border: 1px solid var(--rule); background: var(--card); border-radius: 6px; padding: 6px 8px; text-align: left; cursor: pointer; transition: all .15s; }
+.mode-opt:hover { border-color: var(--pen); }
+.mode-opt.selected { border-color: var(--pen); background: var(--hov); }
+.mode-opt.selected.fc { border-color: var(--held-border); background: var(--full-ctx-bg); }
+.mode-opt-title { font: 700 .8rem/1.2 var(--f-ui); display: block; margin-bottom: 2px; }
+.mode-opt-desc { font: .72rem/1.2 var(--f-ui); color: var(--ink-2); display: block; }
+
+/* Held Doubts Tray */
+.held-tray { background: var(--held-bg); border: 1px solid var(--held-border); border-radius: 10px; padding: 12px 16px; margin: 20px 0; display: grid; gap: 10px; }
+.held-tray-head { display: flex; align-items: center; justify-content: space-between; }
+.held-tray-title { font: 700 .92rem/1 var(--f-ui); color: var(--held); display: flex; align-items: center; gap: 6px; }
+.held-list { display: grid; gap: 8px; }
+.held-item { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Floating Prototype Switcher */
+.switcher-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 100; background: #0F172A; color: #F8FAFC; border-radius: 999px; padding: 6px 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); border: 1px solid #334155; font: 600 .86rem/1 var(--f-ui); user-select: none; }
+.switcher-btn { background: #1E293B; color: #F8FAFC; border: 1px solid #475569; border-radius: 999px; width: 32px; height: 32px; display: grid; place-items: center; font-size: 1rem; cursor: pointer; }
+.switcher-btn:hover { background: #334155; }
+.switcher-label { min-width: 240px; text-align: center; }
+.inspect-toggle { background: #3B82F6; color: white; border: 0; border-radius: 999px; padding: 6px 12px; font: 700 .78rem/1 var(--f-mono); }
+
+/* Inspect Drawer */
+.inspect-drawer { position: fixed; right: 0; top: 0; bottom: 0; width: 360px; background: var(--card); border-left: 1px solid var(--rule); box-shadow: var(--shadow); z-index: 90; padding: 18px; overflow-y: auto; display: none; }
+.inspect-drawer.open { display: block; }
+.inspect-title { font: 700 1.1rem/1.2 var(--f-read); margin-bottom: 12px; }
+.inspect-sec { margin-bottom: 16px; border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+.inspect-sec h4 { font: 600 .75rem/1 var(--f-mono); text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+.inspect-code { font: .76rem/1.4 var(--f-mono); background: var(--paper-2); padding: 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
+
+/* Variant B: Split pane companion */
+.companion-panel { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; height: fit-content; position: sticky; top: calc(var(--bar-h) + 16px); }
+.companion-head { font: 700 1.1rem/1.2 var(--f-read); border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+/* Buttons & Inputs */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font: 700 .85rem/1 var(--f-ui); border: 1px solid var(--rule); background: var(--card); }
+.btn-primary { background: var(--pen); color: var(--pen-ink); border-color: transparent; }
+.btn-sm { padding: 4px 10px; font-size: .78rem; border-radius: 6px; }
+.btn-ghost { background: none; border-color: transparent; }
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+textarea.ask-input { width: 100%; border: 1px solid var(--rule); border-radius: 8px; padding: 10px; font: 15px/1.4 var(--f-ui); background: var(--card); resize: vertical; min-height: 52px; }
+
+/* Variant Notice Banner */
+.variant-banner { background: var(--paper-2); border-left: 4px solid var(--pen); padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 18px; font-size: .88rem; }
+</style>
+</head>
+<body>
+
+<header class="top-nav">
+  <div class="top-in">
+    <div class="logo-grp">
+      <span>Doubt Stack</span>
+      <span class="logo-tag">v2 Prototype</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-sm" id="btn-held-badge" onclick="toggleHeldReview()" style="display:none;">⏳ <span id="held-count">0</span> Held</button>
+      <button class="btn btn-sm" id="btn-reset" onclick="resetPrototypeData()">Reset Data</button>
+    </div>
+  </div>
+</header>
+
+<div id="app-wrap">
+  <div class="variant-banner" id="variant-desc"></div>
+
+  <!-- Main reading line container -->
+  <main id="main-content">
+    <div class="lesson-card">
+      <div class="lesson-h">
+        <div>
+          <span class="logo-tag" style="margin-bottom:6px; display:inline-block;">Lesson 1.0</span>
+          <h1 class="lesson-title">How does a hash table find things so fast?</h1>
+        </div>
+        <span class="mode-badge path-index">Default: Path + Index</span>
+      </div>
+
+      <div class="prose" id="lesson-body">
+        <p data-blk="root|0|0">A hash table keeps its items in an ordinary array, but it uses the key itself to work out which slot each item lives in. <mark class="hl d1" data-quote="A lookup jumps straight to that slot instead of searching." onclick="handleHighlightClick('q1', event)">A lookup jumps straight to that slot instead of searching.<sup class="fn-pill d1">1.1</sup></mark></p>
+
+        <p data-blk="root|0|1"><strong>Step 1: hash the key.</strong> A hash function turns any key, like the string "alice", into a number, say 2,093,481. The same key always gives the same number.</p>
+
+        <p data-blk="root|0|2"><strong>Step 2: pick a slot.</strong> <mark class="hl d1 hl-multi" data-quote="The table takes that number modulo the array size. With 16 slots, 2,093,481 mod 16 = 9, so 'alice' is stored in slot 9." onclick="handleHighlightClick('q2_multi', event)">The table takes that number modulo the array size. With 16 slots, 2,093,481 mod 16 = 9, so "alice" is stored in slot 9.<sup class="fn-pill multi">2 doubts (1.2, 1.3)</sup></mark></p>
+
+        <p data-blk="root|0|3"><strong>Step 3: look it up later.</strong> To find "alice" again, the table repeats both steps and lands on slot 9 directly. That is why the average lookup takes O(1) time: the work doesn't grow with the number of items stored.</p>
+
+        <p data-blk="root|0|4"><strong>Collisions.</strong> <mark class="hl hl-held" data-quote="Two different keys can land in the same slot. Most tables either keep a short list in each slot (chaining) or move on to the next free slot (open addressing)." onclick="handleHighlightClick('q_held', event)">Two different keys can land in the same slot. Most tables either keep a short list in each slot (chaining) or move on to the next free slot (open addressing).<sup class="fn-pill" style="background:var(--held); color:white;">⏳ Held</sup></mark></p>
+      </div>
+    </div>
+
+    <!-- Held Doubts Review Tray (shown at end of section) -->
+    <section class="held-tray" id="held-tray">
+      <div class="held-tray-head">
+        <span class="held-tray-title">⏳ Held Doubts waiting to be sent (<span id="held-count-tray">1</span>)</span>
+        <button class="btn btn-sm btn-primary" onclick="sendAllHeld()">Send All Now</button>
+      </div>
+      <div class="held-list" id="held-items-container">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Bottom Continue Prompt -->
+    <div class="lesson-card" style="padding:16px;">
+      <h3 style="font:700 1rem/1.2 var(--f-ui); margin-bottom:8px;">Continue the Lesson</h3>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="continue-input" placeholder="Ask the next question on hash tables..." style="flex:1; padding:8px 12px; border:1px solid var(--rule); border-radius:8px;">
+        <button class="btn btn-primary" onclick="askContinue()">Ask</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Side Companion container for Variant B -->
+  <aside id="side-companion" style="display:none;">
+    <div class="companion-panel">
+      <div class="companion-head">
+        <span>Side Companion</span>
+        <span class="logo-tag">Active Threads</span>
+      </div>
+      <div id="companion-content">
+        <p style="color:var(--ink-2); font-size:.9rem;">Tap any sentence or highlighted doubt to inspect it here.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Floating Switcher -->
+<nav class="switcher-bar" aria-label="Prototype Variant Switcher">
+  <button class="switcher-btn" onclick="prevVariant()" title="Previous variant (Left arrow)">◀</button>
+  <div class="switcher-label">
+    <span id="variant-name" style="font-weight:700;">Variant A: Inline Stacked</span>
+  </div>
+  <button class="switcher-btn" onclick="nextVariant()" title="Next variant (Right arrow)">▶</button>
+  <button class="inspect-toggle" onclick="toggleInspect()">State</button>
+</nav>
+
+<!-- Inspect Drawer -->
+<div class="inspect-drawer" id="inspect-drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h3 class="inspect-title" style="margin:0;">Prototype State</h3>
+    <button class="btn btn-sm" onclick="toggleInspect()">Close</button>
+  </div>
+  <div class="inspect-sec">
+    <h4>Active Variant</h4>
+    <div class="inspect-code" id="inspect-variant">A</div>
+  </div>
+  <div class="inspect-sec">
+    <h4>Context Modes Active</h4>
+    <div class="inspect-code" id="inspect-modes"></div>
+  </div>
+  <div class="inspect-sec">
+    <h4>Doubts & Threads</h4>
+    <div class="inspect-code" id="inspect-doubts"></div>
+  </div>
+  <div class="inspect-sec">
+    <h4>Held Doubts</h4>
+    <div class="inspect-code" id="inspect-held"></div>
+  </div>
+</div>
+
+<script>
+/* ================= Prototype Mock Data & State ================= */
+const VARIANTS = [
+  { id: 'A', name: 'Variant A: Inline & Stacked', desc: 'All questions, deep dives, and /btw asides live inline within the reading flow. Multiple doubts on one passage stack in the same slot with a tab bar. Mode selector is an inline segmented control.' },
+  { id: 'B', name: 'Variant B: Split Reading Companion', desc: 'Deep dives and active doubts open in a persistent side companion panel. Parent text stays visible side-by-side. /btw lives in a dedicated quick drawer. Held doubts dock in a floating tray.' },
+  { id: 'C', name: 'Variant C: Focus Canvas & Chapter Flow', desc: 'Deep dives branch into immersive "Focus Chapters" with clean breadcrumbs back. /btw appears as a distinct collapsible aside box. Mode selector features rich descriptive radio cards.' },
+];
+
+let curVariant = 'A';
+
+const state = {
+  doubts: {
+    q1: {
+      id: 'q1',
+      label: '1.1',
+      type: 'doubt',
+      contextMode: 'path-index',
+      anchor: 'A lookup jumps straight to that slot instead of searching.',
+      question: 'Why does jumping to a slot guarantee O(1) time if array indices still need to be addressed?',
+      answer: 'Because memory is random access: knowing index 9 lets the CPU compute the exact byte address `base + (9 × element_size)` in a single cycle. It does not iterate or scan through 0..8 first.',
+      open: true
+    },
+    q2_a: {
+      id: 'q2_a',
+      label: '1.2',
+      type: 'doubt',
+      contextMode: 'path-index',
+      anchor: 'The table takes that number modulo the array size. With 16 slots, 2,093,481 mod 16 = 9, so "alice" is stored in slot 9.',
+      question: 'What happens when two different keys end up with the same modulo result?',
+      answer: 'That is called a collision. The table must resolve it by chaining (a linked list at slot 9) or open addressing (probing for the next open slot like 10, 11...).',
+      open: true
+    },
+    q2_b: {
+      id: 'q2_b',
+      label: '1.3',
+      type: 'doubt',
+      contextMode: 'full-context',
+      anchor: 'The table takes that number modulo the array size. With 16 slots, 2,093,481 mod 16 = 9, so "alice" is stored in slot 9.',
+      question: 'Is power-of-two table size (16) bad for modulo if the hash function is poor?',
+      answer: 'Yes! Modulo 16 only looks at the lowest 4 bits of the hash number. If the hash function has patterns in its lower bits, everything collides in a few slots. That is why prime table sizes or bit-mixers are used.',
+      open: true
+    },
+    deep1: {
+      id: 'deep1',
+      label: 'Deep Dive 1.2.1',
+      type: 'deep',
+      contextMode: 'path',
+      anchor: 'Because memory is random access: knowing index 9 lets the CPU compute the exact byte address...',
+      question: 'How do CPU L1/L2 caches affect random access in real hardware?',
+      answer: 'While RAM is theoretically O(1), cache misses take ~100-200 cycles! A hash table that jumps across memory can be slower in practice than a sequential array search for small datasets because arrays stay hot in L1 cache.',
+      open: true
+    },
+    btw1: {
+      id: 'btw1',
+      label: '/btw',
+      type: 'btw',
+      contextMode: 'path',
+      anchor: 'Step 1: hash the key.',
+      question: 'Is MD5 or SHA-256 ever used for hash tables?',
+      answer: 'Usually no: cryptographic hashes are far too slow for table lookups (10-100x slower). Fast non-cryptographic hashes like MurmurHash, xxHash, or CityHash are used instead.',
+      open: true
+    }
+  },
+  held: [
+    {
+      id: 'h1',
+      anchor: 'Two different keys can land in the same slot. Most tables either keep a short list in each slot...',
+      question: 'Is robin hood hashing better than chaining for cache locality?',
+      contextMode: 'path-index',
+      createdAt: 'Just now'
+    }
+  ]
+};
+
+/* ================= URL & Variant Switching ================= */
+function initVariant() {
+  const params = new URLSearchParams(window.location.search);
+  const v = params.get('variant');
+  if (v && ['A', 'B', 'C'].includes(v.toUpperCase())) {
+    curVariant = v.toUpperCase();
+  }
+  applyVariant(curVariant);
+}
+
+function setVariant(v) {
+  curVariant = v;
+  const url = new URL(window.location);
+  url.searchParams.set('variant', v);
+  window.history.replaceState({}, '', url);
+  applyVariant(v);
+}
+
+function nextVariant() {
+  const idx = VARIANTS.findIndex(x => x.id === curVariant);
+  setVariant(VARIANTS[(idx + 1) % VARIANTS.length].id);
+}
+
+function prevVariant() {
+  const idx = VARIANTS.findIndex(x => x.id === curVariant);
+  setVariant(VARIANTS[(idx - 1 + VARIANTS.length) % VARIANTS.length].id);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (['input', 'textarea'].includes(document.activeElement.tagName.toLowerCase())) return;
+  if (e.key === 'ArrowRight') nextVariant();
+  if (e.key === 'ArrowLeft') prevVariant();
+});
+
+function applyVariant(v) {
+  const meta = VARIANTS.find(x => x.id === v);
+  document.getElementById('variant-name').textContent = meta.name;
+  document.getElementById('variant-desc').innerHTML = `<strong>${meta.name}:</strong> ${meta.desc}`;
+
+  const wrap = document.getElementById('app-wrap');
+  wrap.className = '';
+  const side = document.getElementById('side-companion');
+
+  if (v === 'B') {
+    wrap.classList.add('layout-split');
+    side.style.display = 'block';
+  } else {
+    side.style.display = 'none';
+  }
+
+  if (v === 'C') {
+    wrap.classList.add('layout-focus');
+  }
+
+  renderDoubtSlots();
+  renderHeldTray();
+  updateInspect();
+}
+
+/* ================= Rendering Doubts by Variant ================= */
+function renderDoubtSlots() {
+  // Clear any existing slots in prose
+  document.querySelectorAll('.slot').forEach(s => s.remove());
+
+  // Slot 1: Under block 0 (Doubt 1.1)
+  const blk0 = document.querySelector('[data-blk="root|0|0"]');
+  const slot0 = document.createElement('div');
+  slot0.className = 'slot';
+  slot0.id = 'slot-blk-0';
+  slot0.appendChild(createDoubtCard(state.doubts.q1));
+  blk0.after(slot0);
+
+  // Slot 2: Under block 2 (Multiple doubts: 1.2 and 1.3)
+  const blk2 = document.querySelector('[data-blk="root|0|2"]');
+  const slot2 = document.createElement('div');
+  slot2.className = 'slot';
+  slot2.id = 'slot-blk-2';
+
+  if (curVariant === 'A') {
+    // Variant A: Tabbed multi-doubt container
+    const multiContainer = document.createElement('div');
+    multiContainer.className = 'd-card d1';
+    multiContainer.innerHTML = `
+      <div class="multi-tabs">
+        <button class="tab-btn active" onclick="switchMultiTab('q2_a', this)">Doubt 1.2: Collisions</button>
+        <button class="tab-btn" onclick="switchMultiTab('q2_b', this)">Doubt 1.3: Power of 2 [Full Ctx]</button>
+        <button class="tab-btn tab-add" onclick="openAskDraft('root|0|2')">+ New Doubt on line</button>
+      </div>
+      <div id="multi-tab-content"></div>
+    `;
+    slot2.appendChild(multiContainer);
+    blk2.after(slot2);
+    renderMultiTabContent(state.doubts.q2_a);
+  } else if (curVariant === 'B') {
+    // Variant B: Stacked cards in sidebar / companion
+    const sideContent = document.getElementById('companion-content');
+    sideContent.innerHTML = `
+      <div style="margin-bottom:14px; font-weight:700; font-size:.9rem; color:var(--pen);">
+        Anchor: "Step 2: pick a slot..."
+      </div>
+    `;
+    sideContent.appendChild(createDoubtCard(state.doubts.q2_a));
+    sideContent.appendChild(createDoubtCard(state.doubts.q2_b));
+    sideContent.appendChild(createDoubtCard(state.doubts.deep1));
+    sideContent.appendChild(createDoubtCard(state.doubts.btw1));
+
+    // Inline slot just has small indicator chips
+    slot2.innerHTML = `
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span class="logo-tag">2 Doubts open in Side Companion ↗</span>
+        <button class="btn btn-sm" onclick="openAskDraft('root|0|2')">+ Add Another</button>
+      </div>
+    `;
+    blk2.after(slot2);
+  } else {
+    // Variant C: Stacked accordion cards with prominent Chapter Deep Dive
+    slot2.appendChild(createDoubtCard(state.doubts.q2_a));
+    slot2.appendChild(createDoubtCard(state.doubts.q2_b));
+    slot2.appendChild(createDoubtCard(state.doubts.deep1));
+    blk2.after(slot2);
+  }
+
+  // Deep dive & /btw placement in Variant A
+  if (curVariant === 'A') {
+    // Deep dive nested right below 1.1
+    const deepSlot = document.createElement('div');
+    deepSlot.className = 'slot';
+    deepSlot.style.marginLeft = '20px';
+    deepSlot.appendChild(createDoubtCard(state.doubts.deep1));
+    slot0.appendChild(deepSlot);
+
+    // /btw placed right after block 1
+    const blk1 = document.querySelector('[data-blk="root|0|1"]');
+    const btwSlot = document.createElement('div');
+    btwSlot.className = 'slot';
+    btwSlot.appendChild(createDoubtCard(state.doubts.btw1));
+    blk1.after(btwSlot);
+  }
+}
+
+function switchMultiTab(doubtId, btn) {
+  document.querySelectorAll('.multi-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMultiTabContent(state.doubts[doubtId]);
+}
+
+function renderMultiTabContent(d) {
+  const target = document.getElementById('multi-tab-content');
+  if (!target) return;
+  target.innerHTML = `
+    <div class="d-header">
+      <div class="d-meta">
+        <span class="q-type-badge ${d.type}">${d.label}</span>
+        <span class="mode-badge ${d.contextMode}">${formatContextMode(d.contextMode)}</span>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="openFollowUp('${d.id}')">Follow-up</button>
+    </div>
+    <div class="d-q">${d.question}</div>
+    <div class="d-ans">${d.answer}</div>
+  `;
+}
+
+function formatContextMode(m) {
+  if (m === 'path-index') return 'Path + Index';
+  if (m === 'path') return 'Path';
+  if (m === 'full-context') return '⚠️ Full Context';
+  return m;
+}
+
+function createDoubtCard(d) {
+  const card = document.createElement('div');
+  const typeCls = d.type === 'deep' ? 'deep-card' : (d.type === 'btw' ? 'btw-card' : 'd1');
+  card.className = `d-card ${typeCls}`;
+  card.id = `card-${d.id}`;
+
+  const quoteHtml = d.anchor ? `<div class="d-quote">"${d.anchor}"</div>` : '';
+  const modeTag = `<span class="mode-badge ${d.contextMode}">${formatContextMode(d.contextMode)}</span>`;
+  const typeTag = `<span class="q-type-badge ${d.type}">${d.label}</span>`;
+
+  card.innerHTML = `
+    <div class="d-header">
+      <div class="d-meta">
+        ${typeTag}
+        ${modeTag}
+      </div>
+      <div style="display:flex; gap:4px;">
+        ${d.type === 'deep' ? '<button class="btn btn-sm btn-ghost" onclick="jumpToParent()">↑ Parent</button>' : ''}
+        <button class="btn btn-sm btn-ghost" onclick="openFollowUp('${d.id}')">Follow-up</button>
+      </div>
+    </div>
+    ${quoteHtml}
+    <div class="d-q">${d.question}</div>
+    <div class="d-ans">${d.answer}</div>
+  `;
+  return card;
+}
+
+/* ================= Held Doubts Tray ================= */
+function renderHeldTray() {
+  const tray = document.getElementById('held-tray');
+  const container = document.getElementById('held-items-container');
+  const countSpan = document.getElementById('held-count-tray');
+  const badgeCount = document.getElementById('held-count');
+  const badgeBtn = document.getElementById('btn-held-badge');
+
+  countSpan.textContent = state.held.length;
+  badgeCount.textContent = state.held.length;
+  badgeBtn.style.display = state.held.length > 0 ? 'inline-flex' : 'none';
+
+  if (state.held.length === 0) {
+    tray.style.display = 'none';
+    return;
+  }
+  tray.style.display = 'grid';
+
+  container.innerHTML = state.held.map((item, idx) => `
+    <div class="held-item">
+      <div>
+        <div style="font:italic .82rem/1.3 var(--f-read); color:var(--ink-2); margin-bottom:2px;">"${item.anchor.slice(0, 80)}..."</div>
+        <div style="font-weight:700; font-size:.92rem;">${item.question}</div>
+        <div style="font-size:.74rem; color:var(--ink-2); margin-top:2px;">Mode: <code>${item.contextMode}</code> • Marked ${item.createdAt}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm btn-primary" onclick="sendHeld(${idx})">Send</button>
+        <button class="btn btn-sm btn-ghost" onclick="editHeld(${idx})">Edit</button>
+        <button class="btn btn-sm btn-danger btn-ghost" onclick="discardHeld(${idx})">Drop</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function sendAllHeld() {
+  while (state.held.length > 0) {
+    sendHeld(0);
+  }
+}
+
+function sendHeld(idx) {
+  const item = state.held.splice(idx, 1)[0];
+  const newId = 'doubt_' + Date.now();
+  state.doubts[newId] = {
+    id: newId,
+    label: '1.' + (Object.keys(state.doubts).length + 1),
+    type: 'doubt',
+    contextMode: item.contextMode,
+    anchor: item.anchor,
+    question: item.question,
+    answer: 'Here is the answer to your held doubt: Robin Hood hashing keeps variance low, meaning probing chains are uniformly short. That gives much better cache-line hit rates than pointer chasing in chained buckets!',
+    open: true
+  };
+  renderDoubtSlots();
+  renderHeldTray();
+  updateInspect();
+}
+
+function discardHeld(idx) {
+  state.held.splice(idx, 1);
+  renderHeldTray();
+  updateInspect();
+}
+
+function editHeld(idx) {
+  const item = state.held[idx];
+  const newQ = prompt('Edit your held doubt question:', item.question);
+  if (newQ) {
+    item.question = newQ;
+    renderHeldTray();
+    updateInspect();
+  }
+}
+
+function toggleHeldReview() {
+  document.getElementById('held-tray').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ================= Interactive Ask Draft ================= */
+let activeDraft = null;
+
+function openAskDraft(blkKey, quoteText) {
+  closeAskDraft();
+  const blk = document.querySelector(`[data-blk="${blkKey}"]`);
+  if (!blk) return;
+
+  const quote = quoteText || blk.textContent.trim().slice(0, 120);
+  const draft = document.createElement('div');
+  draft.className = 'draft-box';
+  draft.id = 'active-draft-box';
+
+  draft.innerHTML = `
+    <div class="quote-preview">
+      <span>Asking about: <em>"${quote.slice(0, 90)}..."</em></span>
+      <button class="btn btn-sm btn-ghost" onclick="closeAskDraft()">✕</button>
+    </div>
+
+    <!-- Question Type Selector -->
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font:600 .75rem/1 var(--f-mono); text-transform:uppercase; color:var(--ink-2);">Question Kind:</span>
+      <div class="type-picker">
+        <button class="type-chip selected" onclick="selectDraftType('doubt', this)">Doubt</button>
+        <button class="type-chip" onclick="selectDraftType('deep', this)">Deep Dive</button>
+        <button class="type-chip" onclick="selectDraftType('btw', this)">/btw (Side)</button>
+      </div>
+    </div>
+
+    <textarea class="ask-input" id="draft-textarea" placeholder="Type your doubt or question..." rows="2"></textarea>
+
+    <!-- Context Mode Selector (Ticket 06 + 07 requirement) -->
+    <div class="mode-selector">
+      <div class="mode-selector-head">
+        <span>Context Sent to Tutor</span>
+        <span id="selected-mode-label" style="color:var(--pen);">Path + Index (Inherited)</span>
+      </div>
+      <div class="mode-options">
+        <div class="mode-opt" id="opt-path" onclick="selectContextMode('path')">
+          <span class="mode-opt-title">Path</span>
+          <span class="mode-opt-desc">Direct line to here only</span>
+        </div>
+        <div class="mode-opt selected" id="opt-path-index" onclick="selectContextMode('path-index')">
+          <span class="mode-opt-title">Path + Index</span>
+          <span class="mode-opt-desc">Path + earlier doubt questions</span>
+        </div>
+        <div class="mode-opt" id="opt-full-context" onclick="selectContextMode('full-context')">
+          <span class="mode-opt-title">Full Context</span>
+          <span class="mode-opt-desc">⚠️ Entire lesson & all doubts</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+      <button class="btn btn-sm" onclick="holdCurrentDoubt('${blkKey}', '${quote.replace(/'/g, "\\'")}')">⏳ Hold for later</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm btn-ghost" onclick="closeAskDraft()">Cancel</button>
+        <button class="btn btn-sm btn-primary" onclick="submitDraft('${blkKey}', '${quote.replace(/'/g, "\\'")}')">Ask Tutor</button>
+      </div>
+    </div>
+  `;
+
+  blk.after(draft);
+  activeDraft = { blkKey, quote, type: 'doubt', contextMode: 'path-index' };
+  document.getElementById('draft-textarea').focus();
+}
+
+function closeAskDraft() {
+  const existing = document.getElementById('active-draft-box');
+  if (existing) existing.remove();
+  activeDraft = null;
+}
+
+function selectDraftType(type, btn) {
+  document.querySelectorAll('.type-picker .type-chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (activeDraft) activeDraft.type = type;
+}
+
+function selectContextMode(mode) {
+  if (!activeDraft) return;
+  activeDraft.contextMode = mode;
+  document.querySelectorAll('.mode-opt').forEach(o => o.className = 'mode-opt');
+  const el = document.getElementById('opt-' + mode);
+  el.className = 'mode-opt selected' + (mode === 'full-context' ? ' fc' : '');
+  document.getElementById('selected-mode-label').textContent = formatContextMode(mode);
+}
+
+function holdCurrentDoubt(blkKey, quote) {
+  const q = document.getElementById('draft-textarea').value.trim() || 'Held question about this passage';
+  state.held.push({
+    id: 'h_' + Date.now(),
+    anchor: quote,
+    question: q,
+    contextMode: activeDraft.contextMode,
+    createdAt: 'Just now'
+  });
+  closeAskDraft();
+  renderHeldTray();
+  updateInspect();
+}
+
+function submitDraft(blkKey, quote) {
+  const q = document.getElementById('draft-textarea').value.trim();
+  if (!q) {
+    alert('Please enter a question');
+    return;
+  }
+  const newId = 'n_' + Date.now();
+  state.doubts[newId] = {
+    id: newId,
+    label: activeDraft.type === 'deep' ? 'Deep Dive' : (activeDraft.type === 'btw' ? '/btw' : '1.' + (Object.keys(state.doubts).length + 1)),
+    type: activeDraft.type,
+    contextMode: activeDraft.contextMode,
+    anchor: quote,
+    question: q,
+    answer: `Mock answer for "${q}" (using ${formatContextMode(activeDraft.contextMode)}): The hash table handles this directly via internal slot tables and fast arithmetic operations.`,
+    open: true
+  };
+  closeAskDraft();
+  renderDoubtSlots();
+  updateInspect();
+}
+
+function handleHighlightClick(key, ev) {
+  ev.stopPropagation();
+  if (key === 'q1') {
+    const d = state.doubts.q1;
+    alert(`Highlight clicked: ${d.label} - "${d.question}"`);
+  } else if (key === 'q2_multi') {
+    openAskDraft('root|0|2');
+  } else if (key === 'q_held') {
+    toggleHeldReview();
+  }
+}
+
+function openFollowUp(doubtId) {
+  const q = prompt('Ask a follow-up inside this doubt:');
+  if (q) {
+    state.doubts[doubtId].answer += `\n\n**Follow-up:** ${q}\n*Answer:* Here is more detail explaining that follow-up in context.`;
+    renderDoubtSlots();
+    updateInspect();
+  }
+}
+
+function askContinue() {
+  const input = document.getElementById('continue-input');
+  const q = input.value.trim();
+  if (!q) return;
+  alert(`Continued lesson with: "${q}"`);
+  input.value = '';
+}
+
+function jumpToParent() {
+  document.querySelector('[data-blk="root|0|0"]').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ================= Inspect State Drawer ================= */
+function toggleInspect() {
+  const d = document.getElementById('inspect-drawer');
+  d.classList.toggle('open');
+}
+
+function updateInspect() {
+  document.getElementById('inspect-variant').textContent = `${curVariant} (${VARIANTS.find(x => x.id === curVariant).name})`;
+  document.getElementById('inspect-modes').textContent = JSON.stringify(
+    Object.values(state.doubts).map(d => ({ id: d.id, mode: d.contextMode, type: d.type })), null, 2
+  );
+  document.getElementById('inspect-doubts').textContent = JSON.stringify(
+    Object.values(state.doubts).map(d => ({ label: d.label, q: d.question })), null, 2
+  );
+  document.getElementById('inspect-held').textContent = JSON.stringify(state.held, null, 2);
+}
+
+function resetPrototypeData() {
+  window.location.reload();
+}
+
+// Initialize on page load
+window.addEventListener('DOMContentLoaded', initVariant);
+</script>
+</body>
+</html>
